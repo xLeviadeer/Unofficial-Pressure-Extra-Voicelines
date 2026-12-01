@@ -271,7 +271,7 @@ def event_specifics(eventOption: EventOptions) -> bool:
 
                     # check enragement level
                     if (eyefestation_enrage_level == 1):
-                        LoggerRegistry.log_at(LogChannel.SettingChange, "+ found enragement 2")
+                        LoggerRegistry.log_at(LogChannel.SettingChange, "found enragement 2")
                         Sounds.play_sound(CategoryOptions.Enragement2)
                 
                         # incremenet
