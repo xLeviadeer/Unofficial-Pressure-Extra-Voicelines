@@ -54,11 +54,13 @@ The addon has several "characters" with different voices that talk to you over t
 * **Ezra**: voiced by [Kamilla Brunet](https://www.castingcall.club/m/lllprincess)
 * **Dundre**: voiced by [Zigmas](https://www.castingcall.club/m/burn-the-night)
 * **Green Imaginary Friend**: voiced by [xLeviadeer](https://github.com/xLeviadeer)
+* **Rabba Rabba**: voiced by [xLeviadeer](https://github.com/xLeviadeer)
 * **Mayer**: voiced by anonymous
+* **NoobCrusher**: voiced by anonymous
 
 System messages are voiced by Charybdis and Joshua McDonagh.
 
-Voicelines audio files are not included in the public repository contents. This is done to protect voices from being used in AI training. Download and run the program from the [releases](../../releases) page to experience voicelines, or provide voiceline files manually under `assets/sounds`.
+Voiceline audio files for non-joke characters are not included in the public repository contents. This is done to protect voices from being used in AI training. Download and run the program from the [releases](../../releases) page to experience non-joke voicelines, or provide voiceline files manually under `assets/sounds`.
 
 Supporting this Project
 --- 
