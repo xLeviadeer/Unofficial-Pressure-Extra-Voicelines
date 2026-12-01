@@ -54,12 +54,14 @@ class VoiceOption:
 
 # voice options
 class VoiceOptions(Enum):
-    Mayer = VoiceOption("Mayer", 2)
+    Mayer = VoiceOption("Joke - Mayer", 2)
+    NoobCrusher = VoiceOption("Joke - NoobCrusher", 2)
     GIF = VoiceOption("GIF", 8, hidden=True)
     Rabba = VoiceOption("Rabba", 2, hidden=True)
 
 VOICES_DISABLED_BY_DEFAULT = [
     VoiceOptions.Mayer,
+    VoiceOptions.NoobCrusher,
     VoiceOptions.GIF,
     VoiceOptions.Rabba,
 ]
