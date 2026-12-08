@@ -127,7 +127,7 @@ class EventIdentifier(FileSystemEventHandler):
                 break
             except Exception: 
                 if (attempt_count % NUMBER_OF_DELETION_ATTEMPTS_BEFORE_ERROR) == 0:
-                    LoggerRegistry.log_at(LogChannel.Warning, f"continious errors when trying to delete {event_option.value.name} ({file_name})")
+                    LoggerRegistry.log_at(LogChannel.Warning, f"continous errors when trying to delete {event_option.value.name} ({file_name})")
                 time.sleep(event_option.value.deletion_settings.deletion_interval)
         else:
             # error alert
