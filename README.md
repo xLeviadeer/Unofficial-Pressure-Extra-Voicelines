@@ -9,10 +9,10 @@ The showcase video is highly compressed because of Github restrictions. Enable s
 
 How do I Use it?
 --- 
-1. **Download** the program from the [releases](../../releases) page and run the `.exe` file to open the program
-2. **Enable** any **modes** you'd like 
+1. **Download** the program from the [releases](../../releases) page and run the `PEV.exe` file to open the program
+2. **Enable** any **modes** & **voices** you'd like 
 3. **Open Pressure** and start playing
-    * you should hear a message about the lobby test being successful when you open the game. If not, try using the “manual wipe” button and then re-open Pressure
+    * you should hear a message welcoming you when you open the game. If not, try using the “manual wipe” button and then re-open Pressure
 
 How does it work? Is it dangerous?
 ---
