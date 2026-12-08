@@ -13,6 +13,8 @@ How do I Use it?
 2. **Enable** any **modes** & **voices** you'd like 
 3. **Open Pressure** and start playing
     * you should hear a message welcoming you when you open the game. If not, try using the “manual wipe” button and then re-open Pressure
+  
+A Roblox volume of "3" or (bars) or similar is recommended to match the volume of the program. You can adjust your volume in the Roblox settings. 
 
 How does it work? Is it dangerous?
 ---
