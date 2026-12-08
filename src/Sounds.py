@@ -38,7 +38,10 @@ class SoundOptions(Enum):
     # ShuttingDown = "shutting_down"
     Lobby = "lobby_enter"
     Exit = "exit_game"
-    Test = "test_sound"
+    Test1 = "test_sound_1"
+    Test2 = "test_sound_2"
+    Test3 = "test_sound_3"
+    Test4 = "test_sound_4"
     Error = "error"
     AnglerError = "error_angler"
     PinkieError = "error_pinkie"
@@ -315,7 +318,18 @@ def set_volume(
             (len(playing_sounds) == 0)
             or (
                 (len(playing_sounds) == 1)
-                and (next(iter(playing_sounds), None) == SoundOptions.Test)
+                and (next(iter(playing_sounds), None) in (SoundOptions.Test1, SoundOptions.Test2, SoundOptions.Test3, SoundOptions.Test4))
             )
         )
-    ): play_sound(SoundOptions.Test) 
+    ): 
+        stop_sound(SoundOptions.Test1)
+        stop_sound(SoundOptions.Test2)
+        stop_sound(SoundOptions.Test3)
+        stop_sound(SoundOptions.Test4)
+        rnum = random.randint(0, 3)
+        match rnum:
+            case 0: play_sound(SoundOptions.Test1) 
+            case 1: play_sound(SoundOptions.Test2) 
+            case 2: play_sound(SoundOptions.Test3) 
+            case 3: play_sound(SoundOptions.Test4) 
+        
