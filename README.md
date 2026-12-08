@@ -1,11 +1,11 @@
 # Unofficial Pressure Extra Voicelines
 *Unofficial Pressure Extra Voicelines* is a companion app that adds unofficial extra voicelines to [Roblox Pressure](https://www.roblox.com/games/12411473842/Pressure) when certain events occur. This project is not endorsed by [Pressure](https://www.roblox.com/games/12411473842/Pressure) or [Urbanshade Hadal](https://www.roblox.com/communities/9683893/Urbanshade-Hadal-Division#!/about) division. It is soley developed by [xLeviadeer](https://github.com/xLeviadeer), an external party. 
 
-<video controls playsinline>
-  <source src="assets/PEV Showcase.mp4" type="video/mp4">
-</video>
-
 In *Unofficial Pressure Extra Voicelines* you can experience 8 different characters by multiple voice actors. Over 330+ unique voicelines are included. 
+
+https://github.com/user-attachments/assets/4ff97948-9156-4da5-a304-89edfc573a67
+
+The showcase video is highly compressed because of Github restrictions. Enable sound to hear voices. You may also view a full quality version of the showcase video [here](https://youtu.be/3xbcAtsYV5A).
 
 How do I Use it?
 --- 
