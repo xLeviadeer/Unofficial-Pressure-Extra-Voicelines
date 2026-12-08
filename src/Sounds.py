@@ -215,7 +215,7 @@ def _get_random_voice(with_category: CategoryOptions) -> VoiceOptions|df.Type.In
     
             # substract the weight and check if the value is found
             random_weighted_value -= option.value.weight
-            if (random_weighted_value <= 0): 
+            if (random_weighted_value < 0): 
                 # check if option has cat
                 if with_category not in voices[option].categories: 
                     voices_left.remove(option) # remove from options
