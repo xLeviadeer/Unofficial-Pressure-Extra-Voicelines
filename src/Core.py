@@ -44,7 +44,7 @@ def init() -> None:
     # ║ Initialize Logging
 
     # logger file open
-    logging_handler = PathHandler(Path("logs", "log", extension="txt", prepension=Path.get_meipass(Path.cwd())))
+    logging_handler = PathHandler(Path("logs", "log", extension="txt", prepension=Path.cwd()))
     logging_handler.write("")
     _logging_file = logging_handler.open("w", encoding="utf-8")
 
