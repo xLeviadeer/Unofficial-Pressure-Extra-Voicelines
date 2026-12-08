@@ -51,7 +51,7 @@ def init() -> None:
     # logger subscription
     def append_to_log(emited: tuple[str, str, bool]) -> None:
         global _logging_file
-        if emited[2]: _logging_file.write(xstr(f"{emited[1]}ใn").parsed)
+        _logging_file.write(xstr(f"{emited[1]}ใn").parsed)
     LoggerRegistry.at(DefChl.Log).on_log.subscribe(append_to_log)
 
     # logger channels
