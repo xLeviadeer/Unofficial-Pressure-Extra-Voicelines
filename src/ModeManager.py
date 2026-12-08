@@ -134,7 +134,7 @@ def _game_active_loop():
                 break
         else: # didn't break
             # game must not be running
-            Sounds.play_sound(SoundOptions.Exit)
+            if currently_in_game: Sounds.play_sound(SoundOptions.Exit) # only verbalize if game is True ╎ this state could trigger if anything is left in the roblox cache that is deleted
             currently_in_game = False
             LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: exit detected")
     timer = _timer(_DELETE_DETECTION_TIME, delete_files_check_for_exit)
