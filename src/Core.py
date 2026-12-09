@@ -19,7 +19,7 @@ from xLPyBasics.xQWERTILE import xstr
 
 # ———DATA———
 
-PROGRAM_VERSION: str = "2.0.0"
+PROGRAM_VERSION: str = "2.0.1"
 
 class LogChannel(Enum):
     GPEV = auto()
