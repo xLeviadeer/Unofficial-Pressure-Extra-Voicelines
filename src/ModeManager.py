@@ -151,8 +151,10 @@ def _rickety_splickety_mode() -> None:
             (ModeOptions.Rabba.value.is_enabled) # rickety splickety mode enabled
             and (currently_in_game) # currently in the game
         ):
-            Sounds.play_sound(SoundOptions.Rabba)
-            channel = Sounds.playing_sounds[SoundOptions.Rabba]
+            rnum = random.randint(0, 1)
+            rabba_selected = SoundOptions.RabbaLR if rnum == 0 else SoundOptions.RabbaRL
+            skey = Sounds.play_sound(rabba_selected)
+            channel = Sounds.playing_sounds[skey]
             while channel.get_busy(): # wait for sound to finish
                 # stop if unchecked mid playback
                 if (

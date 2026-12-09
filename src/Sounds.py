@@ -46,7 +46,8 @@ class SoundOptions(Enum):
     AnglerError = "error_angler"
     PinkieError = "error_pinkie"
     EyefestationError = "error_eyefestation"
-    Rabba = "rabba_rabba"
+    RabbaRL = "rabba_rabba_rl"
+    RabbaLR = "rabba_rabba_lr"
 
 @dataclass(frozen=True, slots=True)
 class VoiceOption:
