@@ -18,7 +18,9 @@ A Roblox volume of "3" or (bars) or similar is recommended to match the volume o
 
 How does it work? Is it dangerous?
 ---
-This program works by checking for the existence of files in the Roblox's data. ¡**It does not interact—whatsoever—with the roblox executable/client**¡ and ¡**it does not modify any Roblox data**¡. ¡**The program does not send any network requests or connect to the internet**¡. The program simply reads data that Roblox writes. Then uses the data and combines it with surrounding data to infer what is happening within the game. This is the mechanism that is used to trigger voicelines. 
+This program works by checking for the existence of files in the Roblox's data. ¡**It does not interact—whatsoever—with the Roblox executable¡** and ¡**it does not inject any data to Roblox or otherwise touch any memory associated with Roblox**¡. ¡**The program does not send any network requests or connect to the internet, including not networking with Roblox whatsoever**¡. There are two mechanisms which this program is capable of obtaining data using: ⸉identifying⸉ via checking if a file exists, and ⸉deleting⸉ deleting a file. Outside of these two operations the program ¡**never**¡ interacts with Roblox as a system. This is the mechanism that is used to trigger voicelines. 
+
+This system is comparable to systems like [Corestrap](https://github.com/selvoxel/corestrap) which work with the static data that Roblox uses before launching. However, the operations this program performs are even less involved than Corestrap. Corestrap modifies files (asset replacement), which this program does not. 
 
 Because this source of data is flakey, expect the program to sometimes malfunction. The program needs to track complex inferred states like whether the player is currently within a match. But it can only determine that by using indirect contextual information. This method is used to ensure the saftey of this program, but creates a compromise to accuracy.
 
