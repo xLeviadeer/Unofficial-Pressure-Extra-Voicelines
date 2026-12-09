@@ -41,13 +41,14 @@ class EventIdentifier(FileSystemEventHandler):
             # open with sound file
             with sf.SoundFile(file.get()) as soundFile:
                 # get the first few PCM frames
-                first_frames = soundFile.read(frames=Sounds.IDENTIFICATION_DEPTH, dtype=Sounds.IDENTIFIER_TYPE)
+                soundFile.read(Sounds.IDENTIFIER_OFFSET, Sounds.IDENTIFIER_TYPE)
+                offset_frames = soundFile.read(frames=Sounds.IDENTIFICATION_DEPTH, dtype=Sounds.IDENTIFIER_TYPE)
 
                 # check if the frames match any identifier
                 for eventOption, eventId in ev.EVENT_SIGNATURES.items():
                     if (np.array_equal(
                         np.array(eventId[:Sounds.IDENTIFICATION_DEPTH]),
-                        first_frames
+                        offset_frames
                     )): 
                         # run found method
                         EventIdentifier.on_found(file, eventOption)

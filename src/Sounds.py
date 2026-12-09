@@ -29,8 +29,9 @@ SOUND_EXTENSION: str = ".wav"
 SOUNDS_PATH: Path = Path("assets", "sounds", prepension=Path.get_meipass(Path.cwd()))
 SOUND_SCALE: int = 100
 
-IDENTIFICATION_DEPTH = 300
-IDENTIFIER_DEPTH = 300
+IDENTIFIER_OFFSET = 50_000
+IDENTIFICATION_DEPTH = 50
+IDENTIFIER_DEPTH = 50
 IDENTIFIER_TYPE: str = "int32"
 
 # default sounds options
