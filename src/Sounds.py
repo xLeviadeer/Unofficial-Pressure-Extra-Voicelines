@@ -9,11 +9,6 @@ import random
 from dataclasses import dataclass, KW_ONLY
 import threading
 import time
-from sys import exit
-import threading
-import soundfile as sf
-import numpy as np
-from scipy.signal import resample_poly
 
 import pygame as pg
 from xLPyBasics import Sentinels as df
@@ -70,27 +65,38 @@ VOICES_DISABLED_BY_DEFAULT = [
     VoiceOptions.GIF,
     VoiceOptions.Rabba,
 ]
+
+class Urgency(Enum):
+    Critical = 0
+    Announcement = 1
+    Random = 2
+
+@dataclass(frozen=True, slots=True)
+class CategoryOption:
+    name: str
+    urgency: Urgency
+
 # category options
 class CategoryOptions(Enum):
-    Angler = "angler"
-    Pinkie = "pinkie"
-    Searchlights = "searchlights"
-    Abomination = "abomination"
-    Firewall = "firewall"
-    Eyefestation1 = "eyefestation1"
-    Eyefestation2 = "eyefestation2"
-    Eyefestation3 = "eyefestation3"
-    Enragement2 = "enragement2"
-    Enragement3 = "enragement3"
-    Enter = "enter"
-    Crystal = "crystal"
-    OxygenGardens = "gardens"
-    Dredge = "dredge"
-    NaviRoom = "navi"
-    Ghost = "ghost"
-    Death = "death"
-    Startup = "startup"
-    Random = "random"
+    Angler = CategoryOption("angler", Urgency.Critical)
+    Pinkie = CategoryOption("pinkie", Urgency.Critical)
+    Searchlights = CategoryOption("searchlights", Urgency.Announcement)
+    Abomination = CategoryOption("abomination", Urgency.Announcement)
+    Firewall = CategoryOption("firewall", Urgency.Announcement)
+    Eyefestation1 = CategoryOption("eyefestation1", Urgency.Critical)
+    Eyefestation2 = CategoryOption("eyefestation2", Urgency.Critical)
+    Eyefestation3 = CategoryOption("eyefestation3", Urgency.Critical)
+    Enragement2 = CategoryOption("enragement2", Urgency.Critical)
+    Enragement3 = CategoryOption("enragement3", Urgency.Critical)
+    Enter = CategoryOption("enter", Urgency.Announcement)
+    Crystal = CategoryOption("crystal", Urgency.Critical)
+    OxygenGardens = CategoryOption("gardens", Urgency.Announcement)
+    Dredge = CategoryOption("dredge", Urgency.Announcement)
+    NaviRoom = CategoryOption("navi", Urgency.Announcement)
+    Ghost = CategoryOption("ghost", Urgency.Announcement)
+    Death = CategoryOption("death", Urgency.Critical)
+    Startup = CategoryOption("startup", Urgency.Random)
+    Random = CategoryOption("random", Urgency.Random)
 
 # voice storage for sounds
 class Voice:
@@ -134,7 +140,7 @@ def for_each_sound(
 
         # for every category
         for cat_opt in CategoryOptions:
-            curr_loc = PathHandler(curr_voice.path.appended(cat_opt.value))
+            curr_loc = PathHandler(curr_voice.path.appended(cat_opt.value.name))
             if not curr_loc.exists_dir: continue
 
             # for every sound file in the curr path

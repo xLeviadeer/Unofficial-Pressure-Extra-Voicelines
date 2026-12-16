@@ -153,7 +153,7 @@ class EventOptions(Enum):
     )
     DredgeMusic = EventOption(
         "the dredge reached",
-        CategoryOptions.Dredge.value,
+        CategoryOptions.Dredge,
         DEL_ROOM
     )
     NaviMusic = EventOption(
