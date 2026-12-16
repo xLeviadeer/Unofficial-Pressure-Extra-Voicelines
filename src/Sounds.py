@@ -17,6 +17,11 @@ from xLPyBasics.PathAPI import (
     Path,
     PathHandler, Search
 )
+from xLPyBasics.RandomAPI import (
+    RandomChoiceSettings,
+    RandomBuffer, Random,
+    Choice
+)
 
 # ———DATA———
 
@@ -104,7 +109,7 @@ class Voice:
     def __init__(self: Self, voice: VoiceOptions):
         self.is_enabled: bool = True
         self.path = SOUNDS_PATH.appended(voice.value.name)
-        self.categories: dict[CategoryOptions, list[pg.mixer.Sound]] = {}
+        self.categories: dict[CategoryOptions, RandomBuffer[pg.mixer.Sound]] = {}
 
 @dataclass(slots=True)
 class Volume:
@@ -183,9 +188,31 @@ def init() -> None:
     def on_voice(opt: VoiceOptions, voice: Voice) -> None:
         voices[opt] = voice # create voice
     def on_category(voice_opt: VoiceOptions, cat_opt: CategoryOptions, voice: Voice, path: Path) -> None:
+        # use temporary list format (incorrect typing)
         if (cat_opt not in voice.categories.keys()): voice.categories[cat_opt] = [] # create category if needed
         voice.categories[cat_opt].append(read_sound(path)) # create voice + category sound 
     for_each_sound(on_sound, on_voice, on_category)
+
+    # adjust buffer sizes & set in `RandomBuffer`
+    BUFFER_SIZE_MAP: dict[int, int] = { # ⸉amount of items⸉: ⸉buffer size⸉
+        0: 0,
+        3: 1,
+        4: 2,
+        6: 3,
+        12: 6
+    }
+    def get_buffer_size(length: int) -> int:
+        if length in BUFFER_SIZE_MAP: return BUFFER_SIZE_MAP[length] # direct return if exists
+        for length_bracket, buffer_size in BUFFER_SIZE_MAP.items():
+            if length_bracket < length: return buffer_size
+    for voice in voices.values():
+        for cat_key, cat_val in voice.categories.items():
+            voice.categories[cat_key] = RandomBuffer(
+                RandomChoiceSettings(
+                    tuple(cat_val)
+                ), 
+                get_buffer_size(len(cat_val))
+            )
 
     # ║ disable default voices
     for voice in VOICES_DISABLED_BY_DEFAULT: voices[voice].is_enabled = False
@@ -229,25 +256,24 @@ def _get_random_voice(with_category: CategoryOptions) -> VoiceOptions|df.Type.In
     """
     global voices
 
-    # loop until no voices are left, trying to find a random
-    voices_left: list[VoiceOptions] = list(voice[0] for voice in get_enabled_voices()) # get a list of enabled voices
+    voices_left: list[VoiceOptions] = list( # get a list of enabled voices
+        voice_opt 
+        for voice_opt, _ in get_enabled_voices()
+    ) 
     while len(voices_left) > 0:
-        # create a list of all voice options (which are enabled) and shuffle it 
-        total_active_weight: int = sum([voice_opt.value.weight for voice_opt in voices_left]) # get weight for voices left
-        random_weighted_value = random.randint(0, (total_active_weight - 1)) # get a random weighted value
-        options: list[VoiceOptions] = voices_left.copy() # copy of voices left used for finding the voice within the right weighted bracket
-        while len(options) > 0:
-            option = options.pop() # remove option at start
-    
-            # substract the weight and check if the value is found
-            random_weighted_value -= option.value.weight
-            if (random_weighted_value < 0): 
-                # check if option has cat
-                if with_category not in voices[option].categories: 
-                    voices_left.remove(option) # remove from options
-                    break # will continue outer
-                return option # return the option
-    return df.Value.Invalid # returns when no enabled voice has a sound or when no voices are enabled
+        choices: tuple[Choice[VoiceOptions]] = ( # create choices from voices left
+            Choice(voice, voice.value.weight)
+            for voice in voices_left
+        )
+        rvoice: VoiceOptions|df.Type.Invalid = Random(RandomChoiceSettings(choices)).pull()
+        if df.Check.is_invalid(rvoice): continue
+
+        # check if option has cat
+        if with_category not in voices[rvoice].categories:
+            voices_left.remove(rvoice)
+            continue
+        return rvoice
+    return df.Value.Invalid
 
 def stop_sound(sound: SoundKey) -> None:
     """stop a sound"""
@@ -298,9 +324,7 @@ def play_sound(
         if len(voices[use_voice].categories) == 0: return # do nothing if no categories exist
     
         # pick a random sound
-        curr_sound_count = len(voices[use_voice].categories[sound])
-        random_index = random.randint(0, (curr_sound_count - 1))
-        random_sound = voices[use_voice].categories[sound][random_index]
+        random_sound = voices[use_voice].categories[sound].pull()
         playing_key = (use_voice, sound)
         playing_sound = random_sound
         playing_urgency = sound.value.urgency
