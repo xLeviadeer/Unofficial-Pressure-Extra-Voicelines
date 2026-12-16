@@ -74,7 +74,7 @@ class VolumeSlider(QWidget):
 
         # set
         self.__label.setText(f"Volume: {vol}")
-        Sounds.set_volume(vol, do_play_test=do_play_test)
+        Sounds.set_master_volume(vol, do_play_test)
 
         # change slider level
         if self.__slider.value() != vol: # ⌄ gates from recursively running the set volume method 
