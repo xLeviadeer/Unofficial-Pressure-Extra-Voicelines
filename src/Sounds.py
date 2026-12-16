@@ -1,9 +1,10 @@
 from typing import (
     Self,
+    Union,
     Iterator,
     Callable
 )
-from enum import Enum
+from enum import Enum, Flag, auto
 import tempfile
 import random
 from dataclasses import dataclass, KW_ONLY
@@ -66,15 +67,17 @@ VOICES_DISABLED_BY_DEFAULT = [
     VoiceOptions.Rabba,
 ]
 
-class Urgency(Enum):
-    Critical = 0
-    Announcement = 1
-    Random = 2
+class Urgency(Flag):
+    Critical = auto()
+    Announcement = auto()
+    Random = auto()
 
 @dataclass(frozen=True, slots=True)
 class CategoryOption:
     name: str
     urgency: Urgency
+    def __post_init__(self: Self) -> None:
+        if len(self.urgency) > 1: raise ValueError("`CategoryOption`'s `urgency` cannot contain more than one `Urgency`")
 
 # category options
 class CategoryOptions(Enum):
@@ -105,13 +108,20 @@ class Voice:
         self.path = SOUNDS_PATH.appended(voice.value.name)
         self.categories: dict[CategoryOptions, list[pg.mixer.Sound]] = {}
 
+@dataclass(slots=True)
+class Volume:
+    percent: float # percentage of the master volume to use
+    @property
+    def is_lowered(self: Self) -> bool: return self.percent < 1
+
 type SoundKey = SoundOptions|tuple[VoiceOptions, CategoryOptions]
 
 sounds: dict[SoundOptions, pg.mixer.Sound]|df.Type.Unset = df.Value.Unset
 voices: dict[VoiceOptions, Voice]|df.Type.Unset = df.Value.Unset
 
-volume_level: float = 1
-playing_sounds: dict[SoundKey, pg.mixer.Channel] = {}
+master_volume: float = 1.0
+volume_level: dict[Urgency, Volume] = {urgency: Volume(1.0) for urgency in tuple(Urgency)}
+playing_sounds: dict[Urgency, dict[SoundKey, pg.mixer.Channel]] = {urgency: {} for urgency in tuple(Urgency)}
 playing_sounds_lock = threading.Lock()
 
 do_test_sound = True
@@ -190,11 +200,21 @@ def delete_temp_sounds() -> None:
         try: file.remove()
         except (PermissionError, OSError): pass # don't delete this file
 
+def is_anything_playing() -> bool:
+    global playing_sounds, playing_sounds_lock
+    with playing_sounds_lock:
+        return any(
+            (len(playing) > 0)
+            for playing in playing_sounds.values()
+        )
+
 def get_playing_sound(sound: SoundKey) -> pg.mixer.Channel|df.Type.Invalid:
     global playing_sounds, playing_sounds_lock
     with playing_sounds_lock:
-        if sound not in playing_sounds: return df.Value.Invalid
-        return playing_sounds[sound]
+        for playing in playing_sounds.values():
+            if sound not in playing: continue
+            return playing[sound]
+        return df.Value.Invalid
 
 def get_enabled_voices() -> Iterator[tuple[VoiceOptions, Voice]]:
     """get a iterator of enabled voices only"""
@@ -236,16 +256,17 @@ def stop_sound(sound: SoundKey) -> None:
     global playing_sounds, playing_sounds_lock
 
     with playing_sounds_lock:
-        if sound not in playing_sounds: return # do nothing, not playing
-        playing = playing_sounds[sound]
-        playing.stop()
-        del playing_sounds[sound]
+        for urgency, playing in playing_sounds.items():
+            if sound not in playing: continue # skip if sound not found 
+            playing_sounds[urgency][sound].stop()
+            del playing_sounds[urgency][sound]
 
 def stop_sounds() -> None:
     """stops all playing sounds"""
     global playing_sounds
     playing_sounds_dup = playing_sounds.copy() # duplicate to avoid mutating the dict being looped
-    for sound in playing_sounds_dup.keys(): stop_sound(sound)
+    for playing in playing_sounds_dup.values():
+        for sound in playing.keys(): stop_sound(sound)
 
 def play_sound(
     sound: SoundOptions|CategoryOptions, 
@@ -271,6 +292,7 @@ def play_sound(
     # check if sound can use a voice
     playing_key: SoundKey
     playing_sound: pg.mixer.Sound
+    playing_urgency: Urgency
     if isinstance(sound, CategoryOptions):
         # get voice & check if voice exists for the sound
         if df.Check.is_alls(use_voice): use_voice: VoiceOptions|df.Type.Invalid = _get_random_voice(sound)
@@ -283,50 +305,91 @@ def play_sound(
         random_sound = voices[use_voice].categories[sound][random_index]
         playing_key = (use_voice, sound)
         playing_sound = random_sound
-    elif isinstance(sound, SoundOptions): 
+        playing_urgency = sound.value.urgency
+    elif isinstance(sound, SoundOptions):
         playing_key = sound
         playing_sound = sounds[sound]
+        playing_urgency = Urgency.Critical
     else: 
         raise TypeError(f"passed `sound` is not of type `SoundOptions` ꭉ `CategoryOptions`: {type(sound)}")
+
+    # lower all sounds with a lower urgency than this one
+    for urgency in list(Urgency):
+        if urgency.value <= playing_urgency.value: continue # skip urgencies the same as the current or lower ╎ only select sounds which are less urgent
+        if not volume_level[urgency].is_lowered: # no need to set if it's already lowered
+            set_urgency_volume(urgency, 0.25)
 
     # index & play
     stop_sound(playing_key) # stop sound if it's already playing
     playing_channel = playing_sound.play()
-    playing_channel.set_volume(volume_level)
+    playing_channel.set_volume(compute_volume(playing_urgency))
     with playing_sounds_lock:
-        playing_sounds[playing_key] = playing_channel
+        playing_sounds[playing_urgency][playing_key] = playing_channel
 
     # schedule remover
-    def remove_playing(sound: SoundKey) -> None:
-        global playing_sounds
+    def reset_urgency_volume(urgency: Urgency) -> None:
+        global volume_level
+        for curr_urgency in list(Urgency):
+            if curr_urgency.value > urgency.value: continue # skip urgencies the same as the current or higher ╎ only select sounds which are more urgent
+            if len(playing_sounds[curr_urgency]) > 0: return # don't reset volume if more urgent sounds are playing
+        for curr_urgency in list(Urgency):
+            if curr_urgency.value <= urgency.value: continue # skip urgencies the same as the current or lower ╎ only select sounds which are less urgent
+            if volume_level[curr_urgency].is_lowered: # no need to set if it's not lowered
+                set_urgency_volume(curr_urgency, 1)
+    def remove_playing(sound: SoundKey, urgency: Urgency) -> None:
         channel = get_playing_sound(sound)
         if df.Check.is_invalid(channel): return # already stopped: do nothing
         while channel.get_busy(): time.sleep(0.2)
         stop_sound(sound)
+        reset_urgency_volume(urgency)
     threading.Thread(
         target=remove_playing,
-        args=(playing_key,),
+        args=(playing_key, playing_urgency),
         daemon=True
     ).start()
     return playing_key
 
-def set_volume(
+def compute_volume(urgency: Urgency) -> float:
+    global master_volume, volume_level
+    return master_volume * volume_level[urgency].percent
+
+def set_urgency_volume(
+    urgencyȿ: Union[Urgency, df.Type.Alls],
+    percent: float
+) -> None:
+    """set the volume of all upcoming and playing sounds under a given urgency"""
+    if df.Check.is_alls(urgencyȿ): 
+        urgencyȿ = Urgency(0)
+        for urgency in tuple(Urgency): urgencyȿ |= urgency
+    for urgency in urgencyȿ: # for every urgency selected
+        volume_level[urgency].percent = percent # set percent urgency volume object
+        for sound in playing_sounds[urgency].values(): # for sounds under the urgency
+            sound.set_volume(compute_volume(urgency)) # recompute volume of playing sounds ⧼adjusted for: master & urgency⧽
+
+def set_master_volume(
     volume: int, 
     do_play_test: bool = False
 ) -> None:
     """set the volume of all upcoming & playing sounds"""
-    global volume_level
-    volume_level = int(volume) / SOUND_SCALE # change volume for new sounds
-    for _, sound in playing_sounds.items(): sound.set_volume(volume_level) # change volume of playing sounds
+    global master_volume
+    master_volume = int(volume) / SOUND_SCALE # change volume for new sounds
+    for urgency in list(Urgency): # for every urgency 
+        for sound in playing_sounds[urgency].values(): # for sounds under the urgency
+            sound.set_volume(compute_volume(urgency)) # recompute volume of playing sounds ⧼adjusted for: master & urgency⧽
 
     # only if other sounds aren't playing and test is enabled, play a test sound
+    playing_sound_count = sum(
+        (1 for _ in playing)
+        for playing in playing_sounds.values()
+    )
     if (
         do_play_test
         and ( # no sounds playing or only test sound playing
-            (len(playing_sounds) == 0)
+            (playing_sound_count == 0)
             or (
-                (len(playing_sounds) == 1)
-                and (next(iter(playing_sounds), None) in (SoundOptions.Test1, SoundOptions.Test2, SoundOptions.Test3, SoundOptions.Test4))
+                (playing_sound_count == 1)
+                and (len(playing_sounds[Urgency.Critical]) == 1)
+                and (playing_sounds[Urgency.Critical][0] in (SoundOptions.Test1, SoundOptions.Test2, SoundOptions.Test3, SoundOptions.Test4))
             )
         )
     ): 
