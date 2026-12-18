@@ -120,8 +120,8 @@ def _game_active_loop():
         # if there are no files to delete to start with and the game isn't running, then don't exit
         dir_conts = PathHandler(ROBLOX_TEMP_SOUNDS_DIR).read_dir()
         if (
-            (len(dir_conts) == 0) # don't poll if there's no files
-            or (StateManager.current != State.FoundClient) # only poll for deletions if the user is not in a game
+            (len(dir_conts) != 0) # always poll for no files (to try exit)
+            and (StateManager.current != State.FoundClient) # only poll for deletions if the user is not in a game
         ): return
 
         # for every roblox sound
