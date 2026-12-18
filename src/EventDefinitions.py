@@ -19,6 +19,7 @@ import ModeManager
 from ModeManager import (
     ModeOptions
 )
+from StateManager import StateManager
 
 # deletion time class
 class DeletionTime:
@@ -212,7 +213,8 @@ def event_specifics(eventOption: EventOptions) -> bool:
     match (eventOption):
         # game state handling
         case EventOptions.OnboardingMusic: 
-            ModeManager.currently_in_game = True
+            StateManager.currently_in_match = True
+            ModeManager.do_mode_sounds = True # shouldn't be possible, but here just in case
             recently_began = True # game start signal for 20 seconds
             thread_game_start = threading.Timer(20, reset_game_recently_started)
             thread_game_start.daemon = True
@@ -231,13 +233,14 @@ def event_specifics(eventOption: EventOptions) -> bool:
             thread_death.start()
             return False
         case EventOptions.Lobby1 | EventOptions.Lobby2 | EventOptions.LobbyPurple1 | EventOptions.LobbyPurple2 | EventOptions.LobbyPurple3:
-            ModeManager.currently_in_game = False
+            StateManager.currently_in_game = True
+            ModeManager.do_mode_sounds = True
             recently_began = True # flag recently began (will be set again during game start)
             Sounds.delete_temp_sounds() # wipe everything when entering lobby
             LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: lobby music")
         case EventOptions.RidgeMusic: # (stops normal execution)
-            ModeManager.currently_in_game = False
-            LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: ridge ending speech")
+            ModeManager.do_mode_sounds = False
+            LoggerRegistry.log_at(LogChannel.Log, "mode sounds not longer occur: ridge music")
             return False # do not attempt to play a sound for this (it's none so it would crash)
             
         # eyefestation tracking (if (first time) then (stops normal execution) else (forwards to -> run normally))
