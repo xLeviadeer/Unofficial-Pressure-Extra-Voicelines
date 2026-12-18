@@ -211,6 +211,12 @@ def event_specifics(eventOption: EventOptions) -> bool:
     global recently_began
     match (eventOption):
         # game state handling
+        case EventOptions.AnglerFar:
+            if recently_began: 
+                LoggerRegistry.log_at(LogChannel.Log, "supressed angler")
+                return False
+            Sounds.play_sound(CategoryOptions.Angler)
+            return False
         case EventOptions.OnboardingMusic: 
             StateManager.currently_in_match = True
             ModeManager.do_mode_sounds = True # shouldn't be possible, but here just in case
