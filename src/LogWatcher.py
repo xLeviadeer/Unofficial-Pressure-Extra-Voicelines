@@ -210,6 +210,7 @@ class LogWatcher:
         # check for state line
         state: State|df.Type.Empty = LogManager.parse_state(line)
         if not df.Check.is_empty(state): 
+            LogManager.run_state_flair(state)
             if StateManager.current != state: StateManager.current = state
             if state != State.InMatch: return df.Value.Invalid # don't continue for non-room states
         del state
