@@ -22,6 +22,7 @@ from Sounds import (
     ROBLOX_TEMP_SOUNDS_DIR,
     SoundOptions, VoiceOptions, CategoryOptions
 )
+from StateManager import StateManager, State
 
 _DELETE_DETECTION_TIME: int = 30 # 0:30
 _RICKETY_SECONDS_MIN: int = int(7 * 60) # 7:00
@@ -29,9 +30,8 @@ _RICKETY_SECONDS_MAX: int = int(20 * 60) # 20:00
 _RANDOM_TALKING_SECONDS_MIN: int = 90 # 1:30
 _RANDOM_TALKING_SECONDS_MAX: int = 150 # 2:30
 
-# enabled by enter game
-# disabled by lobby or final boss battle
-currently_in_game: bool = False
+# disabled at the ridge
+do_mode_sounds: bool = True
 
 class Mode:
     __name: str
@@ -115,13 +115,13 @@ def _timer(
 # don't ever run this twice
 def _game_active_loop():
     def delete_files_check_for_exit() -> None:
-        global currently_in_game
+        global do_mode_sounds
 
         # if there are no files to delete to start with and the game isn't running, then don't exit
         dir_conts = PathHandler(ROBLOX_TEMP_SOUNDS_DIR).read_dir()
         if (
-            (len(dir_conts) == 0)
-            and (currently_in_game == False)
+            (len(dir_conts) == 0) # don't poll if there's no files
+            or not StateManager.currently_in_client # only poll for deletions if the user is not in a game
         ): return
 
         # for every roblox sound
@@ -134,9 +134,9 @@ def _game_active_loop():
                 break
         else: # didn't break
             # game must not be running
-            if currently_in_game: Sounds.play_sound(SoundOptions.Exit) # only verbalize if game is True ╎ this state could trigger if anything is left in the roblox cache that is deleted
-            currently_in_game = False
-            LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: exit detected")
+            Sounds.play_sound(SoundOptions.Exit)
+            do_mode_sounds = True
+            LoggerRegistry.log_at(LogChannel.Log, "exit detected: no sound files")
     timer = _timer(_DELETE_DETECTION_TIME, delete_files_check_for_exit)
     threading.Thread(target=timer, daemon=True).start()
     LoggerRegistry.log_at(LogChannel.Log, "ran game active thread")
@@ -144,20 +144,21 @@ def _game_active_loop():
 # don't ever run this twice
 def _rickety_splickety_mode() -> None:
     def play_rabba_sound() -> None:
-        global currently_in_game
-
+        global do_mode_sounds
+        
         # play sound effect
         if (
-            (ModeOptions.Rabba.value.is_enabled) # rickety splickety mode enabled
-            and (currently_in_game) # currently in the game
+            ModeOptions.Rabba.value.is_enabled
+            and do_mode_sounds
+            and StateManager.currently_in_match
         ):
             skey = Sounds.play_sound(CategoryOptions.Random, VoiceOptions.Rabba)
-            channel = Sounds.playing_sounds[skey]
+            channel = Sounds.get_playing_sound(skey)
             while channel.get_busy(): # wait for sound to finish
                 # stop if unchecked mid playback
                 if (
-                    (not ModeOptions.Rabba.value.is_enabled)
-                    or (not currently_in_game)
+                    not ModeOptions.Rabba.value.is_enabled
+                    or not StateManager.currently_in_match
                 ): channel.stop()
                 time.sleep(0.2) # wait some time
     timer = _timer((_RICKETY_SECONDS_MIN, _RICKETY_SECONDS_MAX), play_rabba_sound)
@@ -167,20 +168,20 @@ def _rickety_splickety_mode() -> None:
 # don't ever run this twice
 def _GIF_mode() -> None:
     def talk_something() -> None:
-        global currently_in_game
 
         # play sound effect
         if (
-            (ModeOptions.GIF.value.is_enabled) # mode enabled
-            and (currently_in_game) # currently in the game
+            ModeOptions.GIF.value.is_enabled
+            and do_mode_sounds
+            and StateManager.currently_in_match
         ):
-            gif_key = Sounds.play_sound(CategoryOptions.Random, VoiceOptions.GIF)
-            channel = Sounds.playing_sounds[gif_key]
+            skey = Sounds.play_sound(CategoryOptions.Random, VoiceOptions.GIF)
+            channel = Sounds.get_playing_sound(skey)
             while channel.get_busy(): # wait for sound to finish
                 # stop if unchecked mid playback
                 if (
-                    (not ModeOptions.GIF.value.is_enabled)
-                    or (not currently_in_game)
+                    not ModeOptions.GIF.value.is_enabled
+                    or not StateManager.currently_in_match
                 ): channel.stop()
                 time.sleep(0.2) # wait some time
     timer = _timer((_RANDOM_TALKING_SECONDS_MIN, _RANDOM_TALKING_SECONDS_MAX), talk_something)
