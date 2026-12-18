@@ -168,6 +168,7 @@ def _rickety_splickety_mode() -> None:
 # don't ever run this twice
 def _GIF_mode() -> None:
     def talk_something() -> None:
+        global do_mode_sounds
 
         # play sound effect
         if (
@@ -187,3 +188,4 @@ def _GIF_mode() -> None:
     timer = _timer((_RANDOM_TALKING_SECONDS_MIN, _RANDOM_TALKING_SECONDS_MAX), talk_something)
     threading.Thread(target=timer, daemon=True).start()
     LoggerRegistry.log_at(LogChannel.Log, "ran GIF thread")
+

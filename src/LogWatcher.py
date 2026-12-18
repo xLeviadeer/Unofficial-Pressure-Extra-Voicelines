@@ -14,11 +14,12 @@ from xLPyBasics.PathAPI import (
 from xLPyBasics.ConsoleAPI import LoggerRegistry
 
 import Sounds
-from Sounds import CategoryOptions
+from Sounds import CategoryOptions, SoundOptions
 from Core import (
     LogChannel
 )
 from StateManager import StateManager, State
+import ModeManager
 
 # the way that logging works make this change the global state to `State.InClient` briefly when a match is starting, but it's corrected by the log later
 #   • because of this, nothing should ever check `StateManager.current` right as the game is starting up
@@ -117,6 +118,21 @@ class LogManager:
             else: return State.InOtherGame
         if LogManager.SIG_MATCH_START in line: return State.InMatch
         return df.Value.Empty
+
+    @staticmethod
+    def run_state_flair(state: State) -> None:
+        """runs a flair (sfx) for a state swap"""
+        match state:
+            case State.Closed: 
+                if ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
+                    Sounds.play_sound(SoundOptions.Exit)
+                    ModeManager.do_mode_sounds = True
+                    LoggerRegistry.log_at(LogChannel.Log, "exit detected: client closed")
+            case State.InOtherGame: 
+                if ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
+                    Sounds.play_sound(SoundOptions.Exit)
+                    ModeManager.do_mode_sounds = True
+                    LoggerRegistry.log_at(LogChannel.Log, "exit detected: other game joined")
 
     @staticmethod
     def on_new_log(path: Path) -> None:
