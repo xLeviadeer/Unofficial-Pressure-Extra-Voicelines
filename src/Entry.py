@@ -24,6 +24,7 @@ from Core import (
 )
 from ModeManager import init as init_modes
 import SoundInterface
+from LogWatcher import LogWatcher
 
 try: import Copier
 except: import Mock_Copier as Copier
@@ -32,11 +33,11 @@ except: import Mock_Copier as Copier
 class Mode(Enum):
     Identifier = auto()
     Gains = auto()
-def _startIdentifier() -> None:
+def _start_sound_identifier() -> None:
     # create observer, and shedule it to watch for changes
     observer = Observer()
     observer.schedule(EventWatcher.EventIdentifier(), ROBLOX_TEMP_SOUNDS_DIR.get())
-    LoggerRegistry.log_at(LogChannel.Log, "starting identifier thread")
+    LoggerRegistry.log_at(LogChannel.Log, "starting sound identifier thread")
     observer.start()
 
     # sleep, waiting for changes
@@ -46,7 +47,20 @@ def _startIdentifier() -> None:
     finally:
         observer.stop()
         observer.join()
-        LoggerRegistry.log_at(LogChannel.Log, "stopped identifier thread")
+        LoggerRegistry.log_at(LogChannel.Log, "stopped sound identifier thread")
+
+def _start_log_identifier() -> None:
+    # create logger & start
+    watcher = LogWatcher()
+    LoggerRegistry.log_at(LogChannel.Log, "starting log identifier thread")
+    watcher.start()
+
+    # sleep, waitnig for end
+    try:
+        while True:
+            time.sleep(LogWatcher.POLLING_DELAY_SECONDS)
+    finally:
+        LoggerRegistry.log_at(LogChannel.Log, "stopped log identifier thread")
 
 def launch(mode: Mode) -> None:
     # lock the program from running multiple times
@@ -66,15 +80,18 @@ def launch(mode: Mode) -> None:
     # switch over possible modes
     match mode:
         case Mode.Identifier:
-            # start identifier
-            thread = threading.Thread(target=_startIdentifier, daemon=True)
-            thread.start()
+            # define threads
+            threads = [
+                threading.Thread(target=_start_sound_identifier, daemon=True),
+                threading.Thread(target=_start_log_identifier, daemon=True)
+            ]
+            for thread in threads: thread.start() # start threads
+            SoundInterface.launch() # show audio slider (blocks thread)
+            for thread in threads: thread.join() # wait for threads to finish
 
-            # show audio slider (blocks thread)
-            SoundInterface.launch()
+        case Mode.Create:
+            Copier.dump_signatures()
 
-            # stop 
-            thread.join()
 
         case Mode.Gains: 
             Copier.apply_gains()
