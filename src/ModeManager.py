@@ -24,7 +24,7 @@ from Sounds import (
 )
 from StateManager import StateManager, State
 
-_DELETE_DETECTION_TIME: int = 10 # 0:10
+_DELETE_DETECTION_TIME: int = 30 # 0:30
 _RICKETY_SECONDS_MIN: int = int(7 * 60) # 7:00
 _RICKETY_SECONDS_MAX: int = int(20 * 60) # 20:00
 _RANDOM_TALKING_SECONDS_MIN: int = 90 # 1:30
@@ -117,26 +117,14 @@ def _game_active_loop():
     def delete_files_check_for_exit() -> None:
         global do_mode_sounds
 
-        # if there are no files to delete to start with and the game isn't running, then don't exit
-        dir_conts = PathHandler(ROBLOX_TEMP_SOUNDS_DIR).read_dir()
-        if (
-            (len(dir_conts) != 0) # always poll for no files (to try exit)
-            and (StateManager.current != State.FoundClient) # only poll for deletions if the user is not in a game
-        ): return
+        # only apply when in the game
+        if not StateManager.currently_in_game: return
 
         # for every roblox sound
-        for file in dir_conts:
+        for file in PathHandler(ROBLOX_TEMP_SOUNDS_DIR).read_dir(do_iter=True):
             # try to delete it
             try: file.remove()
-            except (PermissionError, OSError): 
-                # at least one file was in use, try again next cycle
-                LoggerRegistry.log_at(LogChannel.Log, "still in game")
-                break
-        else: # didn't break
-            # game must not be running
-            Sounds.play_sound(SoundOptions.Exit)
-            do_mode_sounds = True
-            LoggerRegistry.log_at(LogChannel.Log, "exit detected: no sound files")
+            except (PermissionError, OSError): continue # skip unable to delete
     timer = _timer(_DELETE_DETECTION_TIME, delete_files_check_for_exit)
     threading.Thread(target=timer, daemon=True).start()
     LoggerRegistry.log_at(LogChannel.Log, "ran game active thread")
