@@ -288,9 +288,9 @@ def stop_sound(sound: SoundKey) -> None:
 def stop_sounds() -> None:
     """stops all playing sounds"""
     global playing_sounds
-    playing_sounds_dup = playing_sounds.copy() # duplicate to avoid mutating the dict being looped
-    for playing in playing_sounds_dup.values():
-        for sound in playing.keys(): stop_sound(sound)
+    for playing in playing_sounds.values(): 
+        for sound in playing.copy().keys(): # copy to avoid mutation issues
+            stop_sound(sound)
 
 def play_sound(
     sound: SoundOptions|CategoryOptions, 
