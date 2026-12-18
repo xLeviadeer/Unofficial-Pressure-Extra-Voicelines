@@ -32,7 +32,6 @@ except: import Mock_Copier as Copier
 # run modes
 class Mode(Enum):
     Identifier = auto()
-    Gains = auto()
 def _start_sound_identifier() -> None:
     # create observer, and shedule it to watch for changes
     observer = Observer()
