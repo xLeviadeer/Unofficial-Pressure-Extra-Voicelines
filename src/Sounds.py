@@ -400,10 +400,9 @@ def set_master_volume(
             sound.set_volume(compute_volume(urgency)) # recompute volume of playing sounds ⧼adjusted for: master & urgency⧽
 
     # only if other sounds aren't playing and test is enabled, play a test sound
-    playing_sound_count = sum(
-        (1 for _ in playing)
-        for playing in playing_sounds.values()
-    )
+    playing_sound_count = 0
+    for playing in playing_sounds.values():
+        for _ in playing: playing_sound_count += 1
     if (
         do_play_test
         and ( # no sounds playing or only test sound playing
@@ -411,7 +410,7 @@ def set_master_volume(
             or (
                 (playing_sound_count == 1)
                 and (len(playing_sounds[Urgency.Critical]) == 1)
-                and (playing_sounds[Urgency.Critical][0] in (SoundOptions.Test1, SoundOptions.Test2, SoundOptions.Test3, SoundOptions.Test4))
+                and (next(iter(playing_sounds[Urgency.Critical].keys())) in (SoundOptions.Test1, SoundOptions.Test2, SoundOptions.Test3, SoundOptions.Test4))
             )
         )
     ): 
