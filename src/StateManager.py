@@ -69,5 +69,5 @@ class StateManager(metaclass=StateManagerMeta):
     """holds and manages data regarding the current game state"""
     current: ClassVar[State]
     currently_in_match: ClassVar[bool]
-    current_in_game: ClassVar[bool]
-    current_in_client: ClassVar[bool]
+    currently_in_game: ClassVar[bool]
+    currently_in_client: ClassVar[bool]
