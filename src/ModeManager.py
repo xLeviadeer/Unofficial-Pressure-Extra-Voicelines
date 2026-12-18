@@ -121,7 +121,7 @@ def _game_active_loop():
         dir_conts = PathHandler(ROBLOX_TEMP_SOUNDS_DIR).read_dir()
         if (
             (len(dir_conts) == 0) # don't poll if there's no files
-            or not StateManager.currently_in_client # only poll for deletions if the user is not in a game
+            or (StateManager.current != State.FoundClient) # only poll for deletions if the user is not in a game
         ): return
 
         # for every roblox sound
