@@ -124,12 +124,12 @@ class LogManager:
         """runs a flair (sfx) for a state swap"""
         match state:
             case State.Closed: 
-                if ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
+                if not ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
                     Sounds.play_sound(SoundOptions.Exit)
                     ModeManager.do_mode_sounds = True
                     LoggerRegistry.log_at(LogChannel.Log, "exit detected: client closed")
             case State.InOtherGame: 
-                if ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
+                if not ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
                     Sounds.play_sound(SoundOptions.Exit)
                     ModeManager.do_mode_sounds = True
                     LoggerRegistry.log_at(LogChannel.Log, "exit detected: other game joined")
