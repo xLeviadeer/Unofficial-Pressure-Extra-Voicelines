@@ -24,7 +24,7 @@ from Sounds import (
 )
 from StateManager import StateManager, State
 
-_DELETE_DETECTION_TIME: int = 30 # 0:30
+_DELETE_DETECTION_TIME: int = 10 # 0:10
 _RICKETY_SECONDS_MIN: int = int(7 * 60) # 7:00
 _RICKETY_SECONDS_MAX: int = int(20 * 60) # 20:00
 _RANDOM_TALKING_SECONDS_MIN: int = 90 # 1:30
