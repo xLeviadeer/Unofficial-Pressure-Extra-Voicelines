@@ -203,8 +203,9 @@ def init() -> None:
     }
     def get_buffer_size(length: int) -> int:
         if length in BUFFER_SIZE_MAP: return BUFFER_SIZE_MAP[length] # direct return if exists
-        for length_bracket, buffer_size in BUFFER_SIZE_MAP.items():
+        for length_bracket, buffer_size in reversed(BUFFER_SIZE_MAP.items()):
             if length_bracket < length: return buffer_size
+        return BUFFER_SIZE_MAP[-1]
     for voice in voices.values():
         for cat_key, cat_val in voice.categories.items():
             voice.categories[cat_key] = RandomBuffer(
