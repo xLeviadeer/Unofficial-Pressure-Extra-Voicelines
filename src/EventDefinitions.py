@@ -6,7 +6,6 @@ import threading
 from xLPyBasics import Sentinels as df
 from xLPyBasics.ConsoleAPI import LoggerRegistry
 
-import SoundInterface
 import Core as Core
 from Core import (
     LogChannel
@@ -109,29 +108,29 @@ class EventOptions(Enum):
     )
     Lobby1 = EventOption(
         "lobby test marker confirmed: system is online", 
-        SoundOptions.Lobby, 
+        None, 
         DEL_NONE
     )
     Lobby2 = EventOption(
         "lobby test marker confirmed: system is online", 
-        SoundOptions.Lobby, 
+        None, 
         DEL_NONE
     )
     LobbyPurple1 = EventOption(
         "lobby test marker confirmed: system is online",
-        SoundOptions.Lobby,
+        None,
         DEL_NONE
-	)
+    )
     LobbyPurple2 = EventOption(
-		"lobby test marker confirmed: system is online",
-		SoundOptions.Lobby,
-		DEL_NONE
-	)
+        "lobby test marker confirmed: system is online",
+        None,
+        DEL_NONE
+    )
     LobbyPurple3 = EventOption(
-		"lobby test marker confirmed: system is online",
-		SoundOptions.Lobby,
-		DEL_NONE
-	)
+        "lobby test marker confirmed: system is online",
+        None,
+        DEL_NONE
+    )
     OnboardingMusic = EventOption(
         "start reached",
         CategoryOptions.Enter, 
@@ -233,11 +232,8 @@ def event_specifics(eventOption: EventOptions) -> bool:
             thread_death.start()
             return False
         case EventOptions.Lobby1 | EventOptions.Lobby2 | EventOptions.LobbyPurple1 | EventOptions.LobbyPurple2 | EventOptions.LobbyPurple3:
+            # ensure state stays as in lobby
             StateManager.currently_in_game = True
-            ModeManager.do_mode_sounds = True
-            recently_began = True # flag recently began (will be set again during game start)
-            Sounds.delete_temp_sounds() # wipe everything when entering lobby
-            LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: lobby music")
         case EventOptions.RidgeMusic: # (stops normal execution)
             ModeManager.do_mode_sounds = False
             LoggerRegistry.log_at(LogChannel.Log, "mode sounds not longer occur: ridge music")

@@ -20,6 +20,7 @@ from Core import (
 )
 from StateManager import StateManager, State
 import ModeManager
+import EventDefinitions
 
 # the way that logging works make this change the global state to `State.InClient` briefly when a match is starting, but it's corrected by the log later
 #   • because of this, nothing should ever check `StateManager.current` right as the game is starting up
@@ -123,16 +124,15 @@ class LogManager:
     def run_state_flair(state: State) -> None:
         """runs a flair (sfx) for a state swap"""
         match state:
-            case State.Closed: 
-                if not ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
-                    Sounds.play_sound(SoundOptions.Exit)
-                    ModeManager.do_mode_sounds = True
-                    LoggerRegistry.log_at(LogChannel.Log, "exit detected: client closed")
-            case State.InOtherGame: 
-                if not ModeManager.do_mode_sounds: # the regular game exit wont have had time to run in this case
-                    Sounds.play_sound(SoundOptions.Exit)
-                    ModeManager.do_mode_sounds = True
-                    LoggerRegistry.log_at(LogChannel.Log, "exit detected: other game joined")
+            case State.FoundClient: 
+                ModeManager.do_mode_sounds = True
+            case State.InGame: 
+                StateManager.currently_in_game = True
+                ModeManager.do_mode_sounds = True
+                EventDefinitions.recently_began = True # flag recently began (will be set again during game start)
+                Sounds.delete_temp_sounds() # wipe everything when entering lobby
+                Sounds.play_sound(SoundOptions.Lobby)
+                LoggerRegistry.log_at(LogChannel.Log, "game is now stopped: lobby music")
 
     @staticmethod
     def on_new_log(path: Path) -> None:
