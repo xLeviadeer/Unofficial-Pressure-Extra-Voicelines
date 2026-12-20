@@ -38,6 +38,7 @@ Modes are optional voiceline features you can enable or disable at any time duri
 ### Custom Voicelines
 Voicelines can occur during all of the following scenarios
 * angler appearing
+    <!-- * at the moment, the current pressure update contains causes an issue with angler detection ╎ expect to hear an error message about 1 to 2 minutes in. for the time, angler detection still works as intended in Legacy WTW P1 mode.  -->
 * pinkie appearing
 * joining the Pressure lobby
 * starting a game in Pressure normal mode
