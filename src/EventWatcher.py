@@ -52,7 +52,7 @@ class EventIdentifier(FileSystemEventHandler):
                     )): 
                         # run found method
                         EventIdentifier.on_found(file, eventOption)
-        except (Exception):
+        except Exception:
             Sounds.play_sound(SoundOptions.Error, do_stop=True) # play error sound
             Copier.dump_current() # create a dump
             Core.deinit() # close the logger so that all contents are written to it
