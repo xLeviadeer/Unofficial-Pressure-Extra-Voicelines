@@ -245,6 +245,7 @@ def event_specifics(eventOption: EventOptions) -> bool:
         case EventOptions.Lobby1 | EventOptions.Lobby2 | EventOptions.LobbyPurple1 | EventOptions.LobbyPurple2 | EventOptions.LobbyPurple3 | EventOptions.LobbyChristmas:
             # ensure state stays as in lobby
             StateManager.currently_in_game = True
+            return False
         case EventOptions.RidgeMusic: # (stops normal execution)
             ModeManager.do_mode_sounds = False
             LoggerRegistry.log_at(LogChannel.Log, "mode sounds not longer occur: ridge music")
