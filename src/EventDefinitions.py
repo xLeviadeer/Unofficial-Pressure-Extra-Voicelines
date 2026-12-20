@@ -131,6 +131,11 @@ class EventOptions(Enum):
         None,
         DEL_NONE
     )
+    LobbyChristmas = EventOption(
+        "lobby test marker confirmed: system is online",
+		None,
+		DEL_NONE
+	)
     OnboardingMusic = EventOption(
         "start reached",
         CategoryOptions.Enter, 
@@ -237,7 +242,7 @@ def event_specifics(eventOption: EventOptions) -> bool:
             thread_death.daemon = True
             thread_death.start()
             return False
-        case EventOptions.Lobby1 | EventOptions.Lobby2 | EventOptions.LobbyPurple1 | EventOptions.LobbyPurple2 | EventOptions.LobbyPurple3:
+        case EventOptions.Lobby1 | EventOptions.Lobby2 | EventOptions.LobbyPurple1 | EventOptions.LobbyPurple2 | EventOptions.LobbyPurple3 | EventOptions.LobbyChristmas:
             # ensure state stays as in lobby
             StateManager.currently_in_game = True
         case EventOptions.RidgeMusic: # (stops normal execution)
@@ -966,6 +971,58 @@ EVENT_SIGNATURES = {
 		[-11823920, -65951052],
 		[-11908340, -61700128],
 		[-12424599, -57686576],
+	],
+	EventOptions.LobbyChristmas: [
+		[-10723453, 20707438],
+		[-10434293, 20410494],
+		[-10131621, 20181222],
+		[-9854898, 19886382],
+		[-9534931, 19544510],
+		[-9256463, 19161792],
+		[-9080434, 18751276],
+		[-8927945, 18335976],
+		[-8754701, 17915556],
+		[-8546642, 17496938],
+		[-8297460, 17055874],
+		[-8028293, 16599364],
+		[-7774120, 16213226],
+		[-7576333, 15911060],
+		[-7410966, 15581116],
+		[-7210340, 15131340],
+		[-6973660, 14589664],
+		[-6747328, 14010996],
+		[-6541940, 13443460],
+		[-6310834, 13014096],
+		[-6046844, 12726760],
+		[-5805992, 12384575],
+		[-5570172, 11948302],
+		[-5320539, 11496918],
+		[-5116120, 11013890],
+		[-4907914, 10578681],
+		[-4616852, 10269143],
+		[-4316255, 9965260],
+		[-4061292, 9609510],
+		[-3821382, 9264213],
+		[-3587480, 8940916],
+		[-3326780, 8647098],
+		[-3001822, 8401240],
+		[-2676744, 8189410],
+		[-2434812, 7993529],
+		[-2239993, 7829342],
+		[-2012614, 7751426],
+		[-1739814, 7759951],
+		[-1416366, 7787210],
+		[-1062350, 7809276],
+		[-763418, 7845030],
+		[-533479, 7926895],
+		[-334602, 8091062],
+		[-173070, 8319806],
+		[-3406, 8558802],
+		[233418, 8787554],
+		[508352, 9056108],
+		[753685, 9414047],
+		[912753, 9819071],
+		[1025614, 10246163],
 	],
 	EventOptions.LobbyPurple1: [
 		[-64113196, 19408652],
