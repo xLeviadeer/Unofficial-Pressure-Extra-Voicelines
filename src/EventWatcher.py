@@ -7,7 +7,7 @@ from watchdog.events import FileSystemEventHandler, FileSystemEvent
 import numpy as np
 import soundfile as sf
 from PySide6.QtWidgets import QApplication, QMessageBox
-from xLPyBasics import Sentinels as df
+from xLPyBasics import df
 from xLPyBasics.PathAPI import (
     Path,
     PathHandler

@@ -31,7 +31,31 @@ except: import Mock_Copier as Copier
 
 # run modes
 class Mode(Enum):
+    Copier = auto()
     Identifier = auto()
+    CopierIdentifier = auto()
+    Create = auto()
+    Gains = auto()
+
+def _start_copier() -> None:
+    # initalize pathing
+    Copier.init()
+
+    # create obsevrer, and shedule it to watch for changes
+    observer = Observer()
+    observer.schedule(Copier.FileCopyEventHandler(), ROBLOX_TEMP_SOUNDS_DIR.get())
+    LoggerRegistry.log_at(LogChannel.Log, "starting copier thread")
+    observer.start()
+
+    # sleep, waiting for changes
+    try:
+        while True:
+            time.sleep(1)
+    finally:
+        observer.stop()
+        observer.join()
+        LoggerRegistry.log_at(LogChannel.Log, "ended copier thread")
+
 def _start_sound_identifier() -> None:
     # create observer, and shedule it to watch for changes
     observer = Observer()
@@ -78,6 +102,9 @@ def launch(mode: Mode) -> None:
     
     # switch over possible modes
     match mode:
+        case Mode.Copier:
+            _start_copier()
+
         case Mode.Identifier:
             # define threads
             threads = [
@@ -91,6 +118,16 @@ def launch(mode: Mode) -> None:
         case Mode.Create:
             Copier.dump_signatures()
 
+        case Mode.CopierIdentifier:
+            # define threads
+            threads = [
+                threading.Thread(target=_start_copier, daemon=True),
+                threading.Thread(target=_start_sound_identifier, daemon=True),
+                threading.Thread(target=_start_log_identifier, daemon=True)
+            ]
+            for thread in threads: thread.start() # start threads
+            SoundInterface.launch() # show audio slider (blocks thread)
+            for thread in threads: thread.join() # wait for threads to finish
 
         case Mode.Gains: 
             Copier.apply_gains()

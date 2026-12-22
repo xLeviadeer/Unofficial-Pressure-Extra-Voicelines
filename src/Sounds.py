@@ -12,7 +12,7 @@ import threading
 import time
 
 import pygame as pg
-from xLPyBasics import Sentinels as df
+from xLPyBasics import df
 from xLPyBasics.PathAPI import (
     Path,
     PathHandler, Search
@@ -58,16 +58,22 @@ class VoiceOption:
 
 # voice options
 class VoiceOptions(Enum):
+    Nessa = VoiceOption("Nessa", 4)
+    Luc = VoiceOption("Luc", 4)
+    Ezra = VoiceOption("Ezra", 2)
+    Dundre = VoiceOption("Dundre", 2)
     Mayer = VoiceOption("Joke - Mayer", 2)
     NoobCrusher = VoiceOption("Joke - NoobCrusher", 2)
     GIF = VoiceOption("GIF", 8, hidden=True)
     Rabba = VoiceOption("Rabba", 2, hidden=True)
+    Mario = VoiceOption("Mario", 8, hidden=True)
 
 VOICES_DISABLED_BY_DEFAULT = [
     VoiceOptions.Mayer,
     VoiceOptions.NoobCrusher,
     VoiceOptions.GIF,
     VoiceOptions.Rabba,
+    VoiceOptions.Mario
 ]
 
 class Urgency(Flag):

@@ -7,7 +7,7 @@ import time
 import random
 import threading
 
-from xLPyBasics import Sentinels as df
+from xLPyBasics import df
 from xLPyBasics.PathAPI import (
     PathHandler
 )
@@ -68,6 +68,7 @@ class Mode:
 class ModeOptions(Enum): 
     Rabba = Mode("Ricket Splickety", False, VoiceOptions.Rabba)
     GIF = Mode("Green Friend", False, VoiceOptions.GIF)
+    Mario = Mode("Mario", False, VoiceOptions.Mario)
 
 _was_inited: bool = False
 def init() -> None:
@@ -81,6 +82,7 @@ def init() -> None:
     _game_active_loop()
     _rickety_splickety_mode()
     _GIF_mode()
+    _mario_mode()
 
 def _timer(
     sleep_time: int|tuple[int, int],
@@ -177,3 +179,26 @@ def _GIF_mode() -> None:
     threading.Thread(target=timer, daemon=True).start()
     LoggerRegistry.log_at(LogChannel.Log, "ran GIF thread")
 
+# don't ever run this twice
+def _mario_mode() -> None:
+    def talk_something() -> None:
+        global do_mode_sounds
+
+        # play sound effect
+        if (
+            ModeOptions.Mario.value.is_enabled
+            and do_mode_sounds
+            and StateManager.currently_in_match
+        ):
+            skey = Sounds.play_sound(CategoryOptions.Random, VoiceOptions.Mario)
+            channel = Sounds.get_playing_sound(skey)
+            while channel.get_busy(): # wait for sound to finish
+                # stop if unchecked mid playback
+                if (
+                    not ModeOptions.Mario.value.is_enabled
+                    or not StateManager.currently_in_match
+                ): channel.stop()
+                time.sleep(0.2) # wait some time
+    timer = _timer((_RANDOM_TALKING_SECONDS_MIN, _RANDOM_TALKING_SECONDS_MAX), talk_something)
+    threading.Thread(target=timer, daemon=True).start()
+    LoggerRegistry.log_at(LogChannel.Log, "ran mario thread")

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import (
     QIcon
 )
-from xLPyBasics import Sentinels as df
+from xLPyBasics import df
 from xLPyBasics.PathAPI import (
     Path
 )
@@ -209,8 +209,13 @@ class SoundInterface(QWidget):
 
         # tooltips
         tooltips: dict[VoiceOptions|ModeOptions, str] = {
+            VoiceOptions.Nessa: "voiced by Charybdis",
+            VoiceOptions.Luc: "voiced by Joshua McDonagh",
+            VoiceOptions.Ezra: "voiced by Kamilla Brunet",
+            VoiceOptions.Dundre: "voiced by Zigmas",
             ModeOptions.GIF: "voiced by xLeviadeer",
             ModeOptions.Rabba: "voiced by xLeviadeer",
+            ModeOptions.Mario: "voiced by the one and only: super mario"
         }
 
         # self window settings

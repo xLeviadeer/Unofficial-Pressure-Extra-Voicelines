@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import Self, Any, ClassVar
 from enum import Enum
 
-from xLPyBasics.StructuresAPI.Decorators import staticclass
+from xLPyBasics.ToolsAPI.DecoratorsAPI import staticclass
 from xLPyBasics.ConsoleAPI import LoggerRegistry
 
 from Core import LogChannel

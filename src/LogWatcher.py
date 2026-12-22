@@ -4,8 +4,8 @@ import os
 import re
 import time
 
-from xLPyBasics import Sentinels as df
-from xLPyBasics.StructuresAPI.Decorators import staticclass
+from xLPyBasics import df
+from xLPyBasics.ToolsAPI.DecoratorsAPI import staticclass
 from xLPyBasics.PathAPI import (
     Path, 
     PathHandler, Search, 

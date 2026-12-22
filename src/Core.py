@@ -5,7 +5,7 @@ from typing import (
 from enum import Enum, auto
 
 import pygame as pg
-from xLPyBasics import Sentinels as df
+from xLPyBasics import df
 from xLPyBasics.PathAPI import (
     Path,
     PathHandler
